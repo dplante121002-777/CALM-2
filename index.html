@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ClosenStein — CALM Objection Engine</title>
+  <style>
+    :root{
+      --bg:#f6faf7;
+      --card:#ffffff;
+      --ink:#0f172a;
+      --muted:#475569;
+      --line:#e5e7eb;
+      --jg:#0a7a3d;
+      --jg2:#0b8d45;
+      --warn:#b45309;
+      --soft:#fff7ed;
+      --soft2:#fefce8;
+      --pill:#eef2f7;
+      --shadow: 0 10px 25px rgba(2,6,23,.06);
+      --radius:16px;
+      --radius2:14px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:linear-gradient(180deg, var(--bg), #ffffff);
+      color:var(--ink);
+    }
+    .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px;}
+    .topbar{
+      display:flex;align-items:center;gap:14px;
+      padding:14px 14px;background:var(--card);
+      border:1px solid var(--line);border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      position:sticky;top:0;z-index:10;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:12px;background:var(--jg);
+      display:grid;place-items:center;color:white;font-weight:900;
+      letter-spacing:.5px;
+    }
+    .title{
+      display:flex;flex-direction:column;gap:2px;min-width:240px;
+    }
+    .title h1{margin:0;font-size:16px;line-height:1.1}
+    .title .sub{margin:0;color:var(--muted);font-size:12.5px}
+    .spacer{flex:1}
+    .btn{
+      border:1px solid var(--line);
+      background:#fff;
+      padding:10px 12px;border-radius:999px;
+      cursor:pointer;font-weight:700;
+    }
+    .btn.primary{
+      background:var(--jg);
+      color:#fff;border-color:transparent;
+    }
+    .btn.primary:hover{background:var(--jg2)}
+    .btn:hover{filter:brightness(.98)}
+    .btn.small{padding:8px 10px;font-size:13px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:7px 10px;border-radius:999px;
+      background:var(--pill);border:1px solid var(--line);
+      color:var(--muted);font-size:12.5px;
+    }
+
+    .tracker{
+      margin-top:14px;
+      background:var(--card);border:1px solid var(--line);
+      border-radius:var(--radius);box-shadow:var(--shadow);
+      padding:14px;
+    }
+    .trackerRow{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    }
+    .trackerLabel{font-weight:900}
+    .step{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;color:var(--muted);
+      cursor:pointer;font-weight:700;font-size:13px;
+    }
+    .step.active{
+      background:var(--jg);color:#fff;border-color:transparent;
+    }
+
+    .grid{
+      margin-top:14px;
+      display:grid;grid-template-columns: 1fr;
+      gap:14px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .card h2{
+      margin:0 0 8px 0;
+      font-size:16px;
+    }
+    .muted{color:var(--muted);font-size:13px;line-height:1.35;margin:0 0 12px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+    .field{flex:1;min-width:220px}
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;font-weight:700}
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:11px 12px;
+      font:inherit;
+      background:#fff;
+      outline:none;
+    }
+    textarea{min-height:110px;resize:vertical}
+    .divider{height:1px;background:var(--line);margin:14px 0}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{
+      border:1px solid var(--line);
+      background:#fff;border-radius:999px;
+      padding:8px 10px;cursor:pointer;
+      font-weight:800;font-size:12.5px;color:var(--muted);
+    }
+    .chip:hover{background:#f8fafc}
+    .chip.hot{border-color:#cbd5e1}
+    .panel{
+      border:1px solid #fdba74;
+      background:var(--soft);
+      border-radius:14px;
+      padding:14px;
+    }
+    .panel h3{margin:0 0 8px;font-size:14px}
+    .script{
+      white-space:pre-wrap;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+      font-size:14px;
+      line-height:1.35;
+    }
+    .scriptTitle{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin:0 0 8px;
+    }
+    .scriptTitle strong{font-size:13px;color:var(--muted)}
+    .rightBtns{display:flex;gap:8px;flex-wrap:wrap}
+    .hint{
+      color:var(--muted);
+      font-size:12.5px;
+      margin-top:8px;
+    }
+
+    .suggestions{
+      margin-top:10px;
+      display:flex;gap:8px;flex-wrap:wrap;
+    }
+    .suggest{
+      background:var(--soft2);
+      border:1px solid #fde68a;
+      color:#7c2d12;
+      border-radius:999px;
+      padding:7px 10px;
+      font-weight:900;
+      cursor:pointer;
+      font-size:12.5px;
+    }
+    .suggest:hover{filter:brightness(.98)}
+
+    .foot{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    /* Hide sections (tabs) */
+    .tab{display:none}
+    .tab.active{display:block}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="topbar">
+      <div class="logo">JG</div>
+      <div class="title">
+        <h1>ClosenStein — CALM Objection Engine</h1>
+        <p class="sub">Fast, calm, question-led. Type → instant CALM response. Click → copy → say it.</p>
+      </div>
+      <div class="spacer"></div>
+      <span class="pill" id="statusPill">Mode: Objections (CALM)</span>
+      <button class="btn" id="resetBtn">Reset</button>
+      <button class="btn primary" id="copyAllBtn" title="Copies current output">Copy Output</button>
+    </div>
+
+    <div class="tracker">
+      <div class="trackerRow">
+        <span class="trackerLabel">You are here:</span>
+        <button class="step" data-tab="openerTab">1) Opener</button>
+        <button class="step" data-tab="authTab">2) Authorization + Pull</button>
+        <button class="step" data-tab="salesToolTab">3) SalesTool Flow</button>
+        <button class="step" data-tab="enrollTab">4) Enroll</button>
+        <button class="step" data-tab="legalTab">5) Recording + Agreement</button>
+        <button class="step active" data-tab="objectionsTab">6) Objections (CALM)</button>
+        <button class="step" data-tab="utilsTab">7) Utilities</button>
+      </div>
+      <div class="foot">Tip: Stay light. Ask one question, then stop talking.</div>
+    </div>
+
+    <div class="grid">
+
+      <!-- TAB: OPENER (placeholder) -->
+      <div class="card tab" id="openerTab">
+        <h2>1) Opener</h2>
+        <p class="muted">Placeholder. You can paste your opener content here later — this file focuses on CALM + objections engine.</p>
+      </div>
+
+      <!-- TAB: AUTH -->
+      <div class="card tab" id="authTab">
+        <h2>2) Authorization + Pull</h2>
+        <p class="muted">Placeholder.</p>
+      </div>
+
+      <!-- TAB: SALESTOOL -->
+      <div class="card tab" id="salesToolTab">
+        <h2>3) SalesTool Flow</h2>
+        <p class="muted">Placeholder.</p>
+      </div>
+
+      <!-- TAB: ENROLL -->
+      <div class="card tab" id="enrollTab">
+        <h2>4) Enroll</h2>
+        <p class="muted">Placeholder.</p>
+      </div>
+
+      <!-- TAB: LEGAL -->
+      <div class="card tab" id="legalTab">
+        <h2>5) Recording + Agreement</h2>
+        <p class="muted">Placeholder.</p>
+      </div>
+
+      <!-- TAB: OBJECTIONS (CALM) -->
+      <div class="card tab active" id="objectionsTab">
+        <h2>6) Objections (CALM) — instant engine</h2>
+        <p class="muted">
+          Type what they said. The output updates live. Use suggestions + Round-2 button to keep control without repsplaining.
+        </p>
+
+        <div class="row">
+          <div class="field">
+            <label>Client State (optional)</label>
+            <select id="clientState">
+              <option value="">Select…</option>
+              <option>Florida</option>
+              <option>Colorado</option>
+              <option>West Virginia</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Quick-load objection buttons</label>
+            <div class="chips" id="quickObjections">
+              <button class="chip hot" data-text="I need to think about it.">Think About It</button>
+              <button class="chip hot" data-text="I need to talk to my spouse.">Spouse</button>
+              <button class="chip" data-text="Is this going to hurt my credit?">Credit</button>
+              <button class="chip" data-text="I can’t stop using my cards. I need them.">Cards</button>
+              <button class="chip" data-text="So do I pay you and you pay my creditors?">How does it work?</button>
+              <button class="chip" data-text="I thought this was a loan / check in the mail.">Loan bait</button>
+              <button class="chip" data-text="Will I get calls, letters, or get sued?">Calls / lawsuit</button>
+              <button class="chip" data-text="This sounds too good to be true. What’s the catch?">Catch</button>
+              <button class="chip" data-text="What do you guys get paid?">Fees</button>
+              <button class="chip" data-text="I can do this myself.">DIY</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="panel">
+          <h3>“Oh Sh*t” Box — type EXACT words (live)</h3>
+          <textarea id="ohshitInput" placeholder="Type what they said… (updates instantly)"></textarea>
+
+          <div class="suggestions" id="suggestions"></div>
+
+          <div class="hint">
+            Auto rule: Confirm (neutral) → Ask (clarify) → Layer (1 deeper) → Move-forward (tight next step).
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="scriptTitle">
+          <strong id="ohshitOutputTitle">CALM Response</strong>
+          <div class="rightBtns">
+            <button class="btn small" id="round2Btn" title="One more CALM layer (if they resist)">Round-2 Follow-Up</button>
+            <button class="btn small" id="copyBtn">Copy</button>
+          </div>
+        </div>
+
+        <div class="script" id="ohshitOutput">Start typing above…</div>
+
+        <div class="hint" id="microHint">Rule: Ask the question, then shut up. Let them talk.</div>
+      </div>
+
+      <!-- TAB: UTILITIES -->
+      <div class="card tab" id="utilsTab">
+        <h2>7) Utilities</h2>
+        <p class="muted">Placeholder. You can add reset utilities, snippets, etc.</p>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // ===== helpers =====
+  const $ = (id) => document.getElementById(id);
+
+  function debounce(fn, wait = 90){
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(()=>fn(...args), wait);
+    };
+  }
+
+  async function copyText(txt){
+    try { await navigator.clipboard.writeText(txt); } catch(e){}
+  }
+
+  // ===== tabs / tracker =====
+  function setActiveTab(tabId){
+    document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+
+    const tab = document.getElementById(tabId);
+    if (tab) tab.classList.add("active");
+
+    document.querySelectorAll(`.step[data-tab="${tabId}"]`).forEach(el => el.classList.add("active"));
+
+    const label = tabId === "objectionsTab" ? "Mode: Objections (CALM)" : "Mode: " + tabId.replace("Tab","");
+    $("statusPill").textContent = label;
+  }
+
+  // ===== CALM library =====
+  // Core: Confirm (neutral) + Ask + Layer + Move-forward
+  // Round-2: if they still resist, a deeper isolate + move-forward line.
+  const CALM = {
+    THINK: {
+      title: "Think About It",
+      base: `Got it.
+
+When you say “think about it,” what part are you thinking through — the payment… the process… or the credit impact?
+(quiet)
+
+And if we clear up that one part right now, is there anything else stopping you from moving forward today?
+(quiet)
+
+Okay. Let’s clear that up — then we lock the next step in cleanly.`,
+      round2: `Got it.
+
+If you did decide to move forward… what would need to feel certain for you so you *wouldn’t* have to think about it anymore?
+(quiet)
+
+Is it more about trusting the outcome… or just not wanting to feel rushed today?
+(quiet)
+
+Okay. Let’s remove the rush — and lock the structure only if it fits what you told me you can do.`
+    },
+
+    SPOUSE: {
+      title: "Talk to Spouse / Loved One",
+      base: `Got it.
+
+When you talk with her, what does she usually need to see — the payment… the timeline… or the total savings?
+(quiet)
+
+If I give you those exact numbers right now so you can show her, would you be comfortable locking the structure in today?
+(quiet)
+
+Okay — let’s get the numbers tight so you can bring her certainty, not guesses.`,
+      round2: `Got it.
+
+If she said “no” — what would it be *because of*… the payment, the trust, or the fear of the credit impact?
+(quiet)
+
+And if we handle that one concern in a clean way right now, would that make it easier to move forward today?
+(quiet)
+
+Okay — let’s handle that one concern directly.`
+    },
+
+    CREDIT: {
+      title: "Credit Score Fear",
+      base: `Got it.
+
+Were you needing your credit for something immediately… or more in the future?
+(quiet)
+
+And does carrying these balances help that… or make it harder?
+(quiet)
+
+So reducing the balances moves you closer to what you want — correct?
+(quiet)
+
+Okay. Let’s lock in the structure.`,
+      round2: `Got it.
+
+If your score stayed perfect but the balances stayed the same… would that actually solve the stress?
+(quiet)
+
+So the real win is an end date — not a number on a screen — fair?
+(quiet)
+
+Okay. Let’s move toward the end date.`
+    },
+
+    CARDS: {
+      title: "I Need My Cards / I Can’t Stop Using Them",
+      base: `Got it.
+
+Is it that you need access to credit… or you need access to cash?
+(quiet)
+
+And right now, are the cards actually helping you get ahead… or just helping you stay afloat?
+(quiet)
+
+So the goal is to replace “survival charging” with a real end date — fair?
+(quiet)
+
+Okay. Let’s lock in the structure that gives you that end date.`,
+      round2: `Got it.
+
+If you keep using them the same way, where do you think the balances are 6 months from now?
+(quiet)
+
+So the cards feel like safety… but they keep the problem alive — correct?
+(quiet)
+
+Okay. Let’s trade “temporary safety” for a real exit plan.`
+    },
+
+    PAYYOU: {
+      title: "Do I Pay You / Do You Pay My Creditors?",
+      base: `Got it.
+
+When you ask “how does it work,” is the main thing you’re wondering “do you pay them for me”… or “what happens after I start”?
+(quiet)
+
+If nothing happens without your approval, would it help if we walk the exact next steps so there are no surprises?
+(quiet)
+
+Okay. Let’s lock the structure first — then I’ll walk you through what happens next step-by-step.`,
+      round2: `Got it.
+
+Is your bigger concern control… or getting stuck in something you can’t undo?
+(quiet)
+
+And if you keep full approval control on every settlement step, does that remove the fear?
+(quiet)
+
+Okay. Then let’s lock the structure and keep you in control.`
+    },
+
+    LOAN_BAIT: {
+      title: "I Thought This Was a Loan / Check in the Mail",
+      base: `Got it.
+
+When you called in, were you hoping for a loan to pay everything off… or were you mainly looking for the lowest payment to stop the bleeding?
+(quiet)
+
+And if a “loan” just reshuffles debt but keeps the interest drain alive, would that actually fix the problem?
+(quiet)
+
+Okay. Let me show you the option that gives you an end date — not a new balance.`,
+      round2: `Got it.
+
+If you did qualify for a loan but the payment was higher than what you can realistically do… would that help you or hurt you?
+(quiet)
+
+So the real goal is a payment you can live with + an end date — fair?
+(quiet)
+
+Okay. Let’s stick with the structure that does that.`
+    },
+
+    SUE_CALLS: {
+      title: "Calls / Letters / Lawsuit Fear",
+      base: `Got it.
+
+Is the bigger concern the phone calls/letters… or the fear of getting sued?
+(quiet)
+
+If we lay out the exact protections and the timeline so you know what to expect, would that remove the uncertainty?
+(quiet)
+
+Okay. Let’s lock the structure — then I’ll walk you through what to expect.`,
+      round2: `Got it.
+
+Is the fear more about the unknown… or the idea of losing control?
+(quiet)
+
+And if you know the exact steps and timing, does it feel more manageable?
+(quiet)
+
+Okay. Then we keep it simple and predictable.`
+    },
+
+    TOO_GOOD: {
+      title: "Too Good To Be True / What’s the Catch?",
+      base: `Got it.
+
+What part feels too good to be true — the payment… the savings… or the timeline?
+(quiet)
+
+And if we verify those numbers together on your screen so you can see it, would that feel more real?
+(quiet)
+
+Okay. Let’s verify it together — then we lock the next step in.`,
+      round2: `Got it.
+
+If it *is* real, what would be the benefit to you of starting sooner instead of later?
+(quiet)
+
+So the only risk is staying on the same path — fair?
+(quiet)
+
+Okay. Then let’s move.`
+    },
+
+    DIY: {
+      title: "I Can Do This Myself",
+      base: `Got it.
+
+Have you tried handling it yourself already… or is this the first time you’ve looked at a structured plan?
+(quiet)
+
+And if doing it yourself was easy, would you still be making the same payments and seeing the balances stay the same?
+(quiet)
+
+Okay. Let’s use the structure that gives you an end date.`,
+      round2: `Got it.
+
+If you went solo, what part would be hardest — time, stress, or knowing what to say to each creditor?
+(quiet)
+
+So having a structure is what removes the stress — correct?
+(quiet)
+
+Okay. Then let’s keep it structured.`
+    },
+
+    FEES: {
+      title: "Fees / What do you get paid?",
+      base: `Got it.
+
+Is your concern the fee itself… or whether the total outcome is actually better than staying on the current path?
+(quiet)
+
+If the math shows you save more than the program costs, would that settle it?
+(quiet)
+
+Okay. Let’s confirm the outcome — then we lock the structure.`,
+      round2: `Got it.
+
+If the end result is lower total cost + an end date, does it matter *how* the fee is structured?
+(quiet)
+
+So the only question is: does it solve the problem — correct?
+(quiet)
+
+Okay. Then let’s move forward.`
+    },
+
+    DEFAULT: {
+      title: "General CALM",
+      base: `Got it.
+
+What part of that is the main concern — the payment… the process… or the credit impact?
+(quiet)
+
+And if we make that one part crystal clear right now, is there anything else stopping you from moving forward today?
+(quiet)
+
+Okay. Let’s clear that one thing up — then we lock the next step in cleanly.`,
+      round2: `Got it.
+
+If you *did* move forward, what would need to feel certain so you’d feel calm about it?
+(quiet)
+
+Is that more about the numbers… or the process?
+(quiet)
+
+Okay. Then let’s make that part certain right now.`
+    }
+  };
+
+  // ===== classifier (fast + reliable) =====
+  function classify(raw){
+    const t = (raw || "").toLowerCase();
+
+    if (/(loan|check in the mail|qualify for a loan|consolidation loan|loan offer)/i.test(t)) return "LOAN_BAIT";
+    if (/(wife|husband|spouse|partner|we make decisions|talk to (my|the) (wife|husband|spouse)|discuss with)/i.test(t)) return "SPOUSE";
+    if (/(think about it|think it over|sleep on it|call you later|not deciding today|need to think)/i.test(t)) return "THINK";
+    if (/(credit score|hurt my credit|credit drop|points|utilization|score go down|how long to rebuild)/i.test(t)) return "CREDIT";
+    if (/(use my card|keep my cards|close my cards|can’t use my cards|need my cards|stop using my cards)/i.test(t)) return "CARDS";
+    if (/(pay you|pay my creditors|do you pay|do you pay them|how does this work|who do i pay)/i.test(t)) return "PAYYOU";
+    if (/(lawsuit|sued|court|served|letters|calls|collections|harassed)/i.test(t)) return "SUE_CALLS";
+    if (/(too good to be true|what’s the catch|whats the catch|scam|trust|legit)/i.test(t)) return "TOO_GOOD";
+    if (/(do it myself|i can do this myself|negotiate myself|i’ll handle it)/i.test(t)) return "DIY";
+    if (/(what do you get paid|fee|fees|commission|how much do you make)/i.test(t)) return "FEES";
+
+    return "DEFAULT";
+  }
+
+  // ===== auto-suggestions =====
+  const SUGGEST_MAP = [
+    { key:"LOAN_BAIT", label:"Loan bait / check", sample:"I thought this was a loan / check in the mail." },
+    { key:"PAYYOU", label:"How does it work?", sample:"So do I pay you and you pay my creditors?" },
+    { key:"CARDS", label:"Need cards", sample:"I can’t stop using my cards." },
+    { key:"CREDIT", label:"Credit fear", sample:"Is this going to hurt my credit?" },
+    { key:"SPOUSE", label:"Spouse", sample:"I need to talk to my spouse." },
+    { key:"THINK", label:"Think about it", sample:"I need to think about it." },
+    { key:"SUE_CALLS", label:"Calls / lawsuit", sample:"Will I get calls or get sued?" },
+    { key:"TOO_GOOD", label:"Catch / trust", sample:"This sounds too good to be true." },
+    { key:"FEES", label:"Fees", sample:"What do you guys get paid?" },
+    { key:"DIY", label:"Do it myself", sample:"I can do this myself." }
+  ];
+
+  function buildSuggestions(raw){
+    const wrap = $("suggestions");
+    wrap.innerHTML = "";
+
+    const t = (raw || "").toLowerCase().trim();
+    if (!t) return;
+
+    // simple relevance scoring
+    const scored = SUGGEST_MAP.map(s => {
+      const hay = (s.label + " " + s.sample).toLowerCase();
+      let score = 0;
+      // keyword overlap
+      t.split(/\s+/).forEach(w => { if (w.length > 3 && hay.includes(w)) score += 1; });
+      // if classifier hits, boost it
+      if (classify(raw) === s.key) score += 4;
+      return { ...s, score };
+    }).sort((a,b)=>b.score-a.score);
+
+    // show top 3 suggestions
+    const top = scored.filter(x=>x.score>0).slice(0,3);
+    top.forEach(s => {
+      const b = document.createElement("button");
+      b.className = "suggest";
+      b.textContent = "Use: " + s.label;
+      b.addEventListener("click", () => {
+        $("ohshitInput").value = s.sample;
+        renderOutput(s.sample, false);
+        $("ohshitInput").focus();
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  // ===== render =====
+  let lastKey = "DEFAULT";
+  let round2Mode = false;
+
+  function renderOutput(raw, useRound2){
+    const cleaned = (raw || "").trim();
+
+    if (!cleaned){
+      $("ohshitOutputTitle").textContent = "CALM Response";
+      $("ohshitOutput").textContent = "Start typing above…";
+      $("microHint").textContent = "Rule: Ask the question, then shut up. Let them talk.";
+      lastKey = "DEFAULT";
+      round2Mode = false;
+      $("round2Btn").textContent = "Round-2 Follow-Up";
+      $("round2Btn").classList.remove("primary");
+      return;
+    }
+
+    const key = classify(cleaned);
+    lastKey = key;
+
+    const pack = CALM[key] || CALM.DEFAULT;
+    const txt = useRound2 ? pack.round2 : pack.base;
+
+    $("ohshitOutputTitle").textContent = `CALM Response — ${pack.title}${useRound2 ? " (Round-2)" : ""}`;
+    $("ohshitOutput").textContent = txt;
+
+    $("microHint").textContent =
+      useRound2
+        ? "Round-2 rule: isolate the real blocker, then move forward. One question. Stop."
+        : "Rule: Ask the question, then shut up. Let them talk.";
+
+    // button state
+    round2Mode = !!useRound2;
+    $("round2Btn").textContent = useRound2 ? "Back to Round-1" : "Round-2 Follow-Up";
+    if (useRound2) $("round2Btn").classList.add("primary");
+    else $("round2Btn").classList.remove("primary");
+
+    buildSuggestions(cleaned);
+  }
+
+  const live = debounce((val) => renderOutput(val, false), 70);
+
+  // ===== DOM =====
+  document.addEventListener("DOMContentLoaded", () => {
+    // tracker click
+    document.querySelectorAll(".step").forEach(btn => {
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+    });
+
+    // quick objections
+    document.querySelectorAll("#quickObjections .chip").forEach(b => {
+      b.addEventListener("click", () => {
+        const t = b.getAttribute("data-text") || "";
+        $("ohshitInput").value = t;
+        renderOutput(t, false);
+        $("ohshitInput").focus();
+      });
+    });
+
+    // live input
+    $("ohshitInput").addEventListener("input", (e) => live(e.target.value));
+
+    // round2 toggle
+    $("round2Btn").addEventListener("click", () => {
+      const raw = $("ohshitInput").value || "";
+      if (!raw.trim()) return;
+      renderOutput(raw, !round2Mode);
+    });
+
+    // copy
+    $("copyBtn").addEventListener("click", () => {
+      copyText($("ohshitOutput").textContent || "");
+    });
+
+    // copy top button
+    $("copyAllBtn").addEventListener("click", () => {
+      copyText($("ohshitOutput").textContent || "");
+    });
+
+    // reset
+    $("resetBtn").addEventListener("click", () => {
+      $("clientState").value = "";
+      $("ohshitInput").value = "";
+      $("suggestions").innerHTML = "";
+      renderOutput("", false);
+      setActiveTab("objectionsTab");
+    });
+
+    // initial
+    setActiveTab("objectionsTab");
+    renderOutput("", false);
+  });
+</script>
+</body>
+</html>
